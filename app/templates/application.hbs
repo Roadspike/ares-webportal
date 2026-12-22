@@ -115,7 +115,7 @@
 <BsModalSimple @title="Select Alt" @submitTitle="Done" @size={{null}} @fade={{true}} @closeTitle="Cancel" @open={{this.showAltSelection}}  @onHide={{fn this.setAltSelectionVisible false}} @onSubmit={{this.switchAlt}}>
 
   <table class="alts-switcher">
-    {{#each this.model.alts as |alt|}}
+    {{#each this.currentUser.alts as |alt|}}
       {{#if (not (eq alt.name this.currentUser.name)) }}
         <tr><td>
         <CharIconInline @char={{alt}} @hideLink="true" />

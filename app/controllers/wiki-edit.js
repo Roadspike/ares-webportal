@@ -1,5 +1,5 @@
 import Controller from '@ember/controller';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 import { action } from '@ember/object';
 
 export default Controller.extend({
@@ -27,20 +27,7 @@ export default Controller.extend({
       this.get('model.name'));
     });
   },
-        
-  @action
-  preview() {
-    let api = this.gameApi;
-            
-    api.requestOne('markdownPreview', { text: this.get('model.text') })
-    .then( (response) => {
-      if (response.error) {
-        return;
-      }
-      this.set('previewText', response.text);
-    });
-  },
-        
+          
   @action
   save() {
     let api = this.gameApi;

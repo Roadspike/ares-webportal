@@ -1,5 +1,6 @@
 import Service from '@ember/service';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
+import { ansiFormat } from 'ares-webportal/helpers/ansi-format';
 import AresConfig from 'ares-webportal/mixins/ares-config';
 
 export default Service.extend(AresConfig, {
@@ -19,11 +20,11 @@ export default Service.extend(AresConfig, {
       this._super(...arguments);
       this.set('callbacks', {});
       setInterval(() => {
-        if (!this.isSocketReady) {
+        if (!this.isSocketReady()) {
           console.log("Socket dead. Reconnecting.");
           this.sessionStarted(this.charId);
         }
-      }, 5000);
+      }, 30000);
     },
       
     socketUrl() {
@@ -39,11 +40,7 @@ export default Service.extend(AresConfig, {
         if (!this.isSocketReady() || (this.charId != charId)) {
             this.sessionStarted(charId);
         }        
-    },
-    
-    ping() {
-      
-    },
+    },    
     
     isWindowFocused() {
       return document.hasFocus();
@@ -85,10 +82,26 @@ export default Service.extend(AresConfig, {
     
     reconnect() {
       if (this.connectionRetries < 5) {
-        console.log(`Reconnecting websocket (${this.connectionRetries + 1})`);
-        this.sessionStarted(this.charId);
         this.set('connectionRetries', this.connectionRetries + 1);
+        console.log(`Reconnecting websocket (${this.connectionRetries})`);
+        this.sessionStarted(this.charId);
       }
+    },
+    
+    cleanupSocket() {
+      const oldSocket = this.socket;
+      this.set('socket', null);
+      
+      oldSocket.onopen = null;
+      oldSocket.onmessage = null;
+      oldSocket.onclose = null;
+      oldSocket.onerror = null;
+      try {
+        oldSocket.close();
+      } catch(err) {
+        // Socket closed already or never fully opened.
+      }
+      
     },
     
     sessionStarted(charId) {
@@ -100,11 +113,15 @@ export default Service.extend(AresConfig, {
       
         let socket = this.socket;
         this.set('charId', charId);
+                
         
         if (this.isSocketReady()) {
           console.log("Keeping socket.");
           this.handleConnect();
           return;
+        } else if (this.socket) {
+          console.log("Closing old socket.");
+          this.cleanupSocket();
         }
                 
         try
@@ -122,7 +139,7 @@ export default Service.extend(AresConfig, {
               console.log("Websocket closed.");
               self.handleSocketClosed(self);
             };
-            socket.onError = function(evt) {
+            socket.onerror = function(evt) {
               console.log(evt);
               self.handleSocketClosed(self);
             };
@@ -151,9 +168,14 @@ export default Service.extend(AresConfig, {
     },
     
     sendCharId() {
+      const auth = this.get('session.data.authenticated');
+      const id = auth['id'] ? this.charId : null;
+      
       let cmd = {
         'type': 'identify',
-        'data': { 'id': this.charId }
+        'data': { 'id': id },
+        'auth': auth,
+        'api_key': this.apiKey,
       };
       let json = JSON.stringify(cmd);
       try {
@@ -178,10 +200,10 @@ export default Service.extend(AresConfig, {
     
     handleSocketClosed(self) {
       let message = 'Your connection to the game has been lost!  You will no longer see updates.  Try reloading the page.  If the problem persists, the game may be down.';
+      self.cleanupSocket();
       self.notify(message, 10, 'error');
       self.set('connected', false);
-      self.set('socket', null);
-      setTimeout(() => self.reconnect(), 5000);      
+      setTimeout(() => self.reconnect(), 10000);
     },
     
     handleConnect() {
@@ -238,7 +260,7 @@ export default Service.extend(AresConfig, {
             }
             
             if (notify) {
-                var formatted_msg = ansi_up.ansi_to_html(data.args.message, { use_classes: true });
+                var formatted_msg = ansiFormat(data.args.message);
               this.notify(formatted_msg);
             }
         }

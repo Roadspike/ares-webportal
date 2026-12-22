@@ -89,8 +89,20 @@
     <div class="last-will">
         <b>Last Will</b>
     </div>
-        
-    <MarkdownEditor @text={{this.model.char.lastwill}} />
+        <MarkdownEditor @text={{this.model.char.lastwill}} />
+
+    <div class="form-item">
+        <div class="form-item-label">
+                <b>Is Playerbit</b>
+        </div>
+
+        <div class="form-item-entry">
+              <Input @type="checkbox" @checked={{this.model.char.is_playerbit}} />
+
+              <p class="hint">A playerbit is an OOC-only character used to keep OOC chatter and RP separate.</p>
+
+        </div>
+    </div>
     
     
 </div>

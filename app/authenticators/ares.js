@@ -1,5 +1,5 @@
 import Base from 'ember-simple-auth/authenticators/base';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 import Promise from 'rsvp';
 
 export default Base.extend({
@@ -30,10 +30,12 @@ export default Base.extend({
           .then((response) => {
             console.log("ALT DEBUG: Got token response back");
               if (response.token) {
-                  this.set('data', response);
                   console.log(`ALT DEBUG: Token checked: ${data.name}`);
                   this.gameSocket.sessionStarted(data.id);
-                  return Promise.resolve(data);
+                  
+      
+                  
+                  return Promise.resolve(response);
               }
               console.log(`Error checking token: ${response.error}`);
               this.session.invalidate();
@@ -48,7 +50,7 @@ export default Base.extend({
     
     authenticate(options) {
         let api = this.gameApi;
-        return api.requestOne('login', { name: options.name, password: options.password }, null)
+        return api.requestOne('login', { name: options.name, password: options.password, turnstile: options.turnstile }, null)
         .then((response) => {
           console.log("ALT DEBUG: Authenticated.");
             if (response.id) {

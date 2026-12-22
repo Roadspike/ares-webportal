@@ -17,15 +17,19 @@ export default Component.extend({
     this.set('widgetId', id);
   },
   
+  didDestroyElement: function() {
+    this._super(...arguments);
+    
+    turnstile.remove(this.widgetId);
+  },
+  
   @action
   turnstileCallback(response) {
-    //console.log(response);
     this.set('response', response);
   },
   
   @action
   resetTurnstile() {
-    //console.log(this.widgetId);
     turnstile.reset(this.widgetId);
   }
   

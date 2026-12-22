@@ -1,5 +1,5 @@
 import Component from '@ember/component';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 import { action, computed } from '@ember/object';
 import { reads } from '@ember/object/computed';
 import { tracked } from '@glimmer/tracking';
@@ -11,7 +11,8 @@ class MarkdownEditorInfo {
   beforeCursor = '';
   afterCursor = '';
 
-  constructor(editor, text) {
+  constructor(editor, text = "") {
+    text = text || "";
     this.cursorStart = editor.selectionStart;
     this.cursorEnd = editor.selectionEnd;
     this.selection = text.substring(this.cursorStart, this.cursorEnd) || '';
@@ -24,7 +25,7 @@ class MarkdownEditorInfo {
 export default Component.extend({
 
   previewText: null,
-  rows: 0,
+  rows: 3,
   gameApi: service(),
   cookies: service(),
   text: '',
@@ -32,19 +33,19 @@ export default Component.extend({
   linkText: '',
   linkUrl: '',
   toolbarVisible: true,
-  
-  
-  markdownText: computed('text', function() {
-    return this.text || "";
-  }),
+  previewHtml: false,
   
   height: computed('rows', function() {
     return (this.rows < 10) ? "250px" : "500px";
   }),  
     
   didInsertElement() {
-    this.set('editor', $('#editor-area')[0]);
     this.set('toolbarVisible', this.cookies.markdownToolbarVisible() === "true");
+  },
+  
+  @action
+  setupEditor(element) {
+    this.set('editor', element);    
   },
   
   moveCursor(cursorPos) {
@@ -69,7 +70,7 @@ export default Component.extend({
   },
   
   addStandaloneBlock(edInfo, block, replaceSelection = false, cursorOffset = 0) {
-    let separator = this.text.length > 0 ? "\n\n" : "";
+    let separator = (this.text || "").length > 0 ? "\n\n" : "";
     let selection = replaceSelection ? "" : edInfo.selection;
     this.set('text', `${edInfo.beforeCursor}${selection}${separator}${block}${separator}${edInfo.afterCursor}`);
     this.moveCursor(edInfo.cursorStart + cursorOffset + separator.length);
@@ -83,7 +84,7 @@ export default Component.extend({
     }
     let api = this.gameApi;
       
-    api.requestOne('markdownPreview', { text: this.text })
+    api.requestOne('markdownPreview', { text: this.text || "", previewHtml: this.previewHtml })
     .then( (response) => {
       if (response.error) {
         return;

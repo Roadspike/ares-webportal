@@ -1,6 +1,6 @@
 import Controller from '@ember/controller';
 import EmberObject, { set, computed } from '@ember/object';
-import { inject as service } from '@ember/service';
+import { service } from '@ember/service';
 import { localTime } from 'ares-webportal/helpers/local-time';
 import AuthenticatedController from 'ares-webportal/mixins/authenticated-controller';
 import SceneUpdate from 'ares-webportal/mixins/scene-update';
@@ -325,6 +325,7 @@ export default Controller.extend(AuthenticatedController, SceneUpdate, {
           return;
         }
         set(channel, 'messages', response.messages);
+        set(channel, 'who', response.who);
         set(channel, 'lazy_loaded', false);
         this.updateChannel(channel);
       });
